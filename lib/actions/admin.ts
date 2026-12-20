@@ -22,9 +22,6 @@ export async function updateComplaintStatusAction(input: {
     return { ok: false, error: "Please fix the highlighted fields.", fieldErrors: toFieldErrors(parsed.error) };
   }
   const { complaintId, status, note, response } = parsed.data;
-  if (!note && !response && status === "") {
-    return { ok: false, error: "Nothing to update." };
-  }
 
   const { error } = await ctx.supabase.rpc("admin_update_complaint", {
     p_complaint_id: complaintId,
