@@ -99,21 +99,29 @@ begin
   end;
   assert v_failed, 'citizen could attach an image outside own folder';
 
-  -- 8. Priya cannot change complaint status (column privilege).
+  -- 8. Priya cannot change complaint status or any other field (no admin UPDATE policy -> zero rows).
   v_failed := false;
   begin
     update public.complaints set status = 'resolved' where id = v_new;
   exception when others then v_failed := true;
   end;
-  assert v_failed, 'citizen could update complaint status';
+  assert (select status from public.complaints where id = v_new) = 'submitted'
+     and (select resolved_at from public.complaints where id = v_new) is null,
+    'citizen could update complaint status';
+  begin
+    update public.complaints set title = 'Edited by citizen' where id = v_new;
+  exception when others then v_failed := true;
+  end;
+  assert (select title from public.complaints where id = v_new) = 'RLS test complaint from Priya',
+    'citizen could edit own complaint after submission';
 
-  -- 9. Priya cannot update Rohan's complaint at all, nor delete her own row.
+  -- 9. Priya cannot touch Rohan's complaint, nor delete her own row.
   update public.complaints set title = 'Hacked title' where id = v_other;
-  assert found is not null, 'syntax';
-  select count(*) into v_cnt from public.complaints where id = v_other;
-  assert v_cnt = 0, 'citizen sees other complaint after update attempt';
   delete from public.complaints where id = v_new;
   assert (select count(*) from public.complaints where id = v_new) = 1, 'citizen could delete own complaint';
+  perform set_config('role', 'postgres', true);
+  assert (select title from public.complaints where id = v_other) <> 'Hacked title', 'citizen changed another complaint';
+  perform set_config('role', 'authenticated', true);
 
   -- 10. Priya cannot forge history or admin responses.
   v_failed := false;
