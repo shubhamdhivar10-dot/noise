@@ -1,5 +1,6 @@
 -- Minimal emulation of the Supabase-managed auth/storage schemas so the
 -- NoiseWatch schema, seed and RLS policies can be tested on a local PostgreSQL.
+create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
 
 do $$
