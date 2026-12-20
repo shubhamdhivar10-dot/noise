@@ -97,7 +97,7 @@ declare
   v_resolved_at timestamptz := null;
 begin
   if p_status = 'resolved' and p_resolved_hours is not null then
-    v_resolved_at := p_created + make_interval(hours => p_resolved_hours);
+    v_resolved_at := p_created + (p_resolved_hours * interval '1 hour');
   end if;
 
   insert into public.complaints (
@@ -122,7 +122,7 @@ begin
       v_step ->> 'status',
       nullif(v_step ->> 'note', ''),
       p_admin,
-      p_created + make_interval(hours => coalesce((v_step ->> 'hours')::numeric, 1))
+      p_created + (coalesce((v_step ->> 'hours')::numeric, 1) * interval '1 hour')
     );
   end loop;
 
@@ -132,7 +132,7 @@ begin
       v_id,
       p_admin,
       v_response ->> 'message',
-      p_created + make_interval(hours => coalesce((v_response ->> 'hours')::numeric, 2))
+      p_created + (coalesce((v_response ->> 'hours')::numeric, 2) * interval '1 hour')
     );
   end loop;
 
