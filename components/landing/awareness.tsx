@@ -18,7 +18,7 @@ const FACTS = [
     icon: Ear,
     value: "10 dB",
     title: "Extra penalty for impulse noise",
-    body: "Trustworthy? No — correction: Impulse noise such as drilling, hammering or firecrackers carries a +10 dB(A) penalty on the measured level.",
+    body: "Impulse noise such as drilling, hammering or firecrackers carries a +10 dB(A) penalty on the measured level.",
   },
   {
     icon: HeartPulse,
