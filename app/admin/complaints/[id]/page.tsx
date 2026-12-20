@@ -16,7 +16,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge, SeverityBadge } from "@/components/complaints/status-badge";
 import { CategoryIcon, categoryLabel } from "@/components/complaints/category-chip";
-import { ImageLightbox } from "@/components/complaints/image-lightbox";
+import { ComplaintImage } from "@/components/complaints/image-lightbox";
 import { ComplaintTimeline } from "@/components/complaints/complaint-timeline";
 import { ComplaintLocationMap } from "@/components/maps/complaint-location-map";
 import { StatusUpdateForm } from "@/components/admin/status-update-form";
@@ -146,7 +146,7 @@ export default async function AdminComplaintDetailPage({
             </CardHeader>
             <CardContent>
               {imageUrl ? (
-                <ImageLightbox src={imageUrl} alt={`Photo evidence for ${complaint.reference_code}`} />
+                <ComplaintImage url={imageUrl} alt={`Photo evidence for ${complaint.reference_code}`} className="aspect-[16/10]" />
               ) : (
                 <p className="rounded-2xl border border-dashed border-navy-200 bg-navy-50/40 px-4 py-8 text-center text-sm text-navy-400">
                   No image was attached to this complaint.

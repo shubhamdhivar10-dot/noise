@@ -233,7 +233,7 @@ export default async function AdminComplaintsPage({
               </span>{" "}
               of <span className="font-semibold text-navy-800">{total}</span> complaints
             </p>
-            <Pagination page={currentPage} pageCount={pageCount} hrefFor={pageHref} />
+            <Pagination page={currentPage} pageCount={pageCount} makeHref={pageHref} />
           </div>
         </>
       )}
