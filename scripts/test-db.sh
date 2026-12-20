@@ -4,8 +4,12 @@
 # and runs the RLS/privilege/RPC tests in scripts/db/99-rls-tests.sql.
 set -euo pipefail
 
-PG_BIN="${PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)}"
-if [ -z "${PG_BIN}" ]; then echo "PostgreSQL binaries not found"; exit 1; fi
+if [ -z "${PG_BIN:-}" ]; then
+  for d in /tmp/pgroot/usr/lib/postgresql/*/bin $(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -Vr) /usr/local/pgsql/bin; do
+    if [ -x "$d/initdb" ] && [ -x "$d/pg_ctl" ]; then PG_BIN="$d"; break; fi
+  done
+fi
+if [ -z "${PG_BIN:-}" ]; then echo "PostgreSQL server binaries (initdb/pg_ctl) not found. Set PG_BIN to a PostgreSQL bin directory."; exit 1; fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DATA_DIR="$(mktemp -d /tmp/nwpg.XXXXXX)"
@@ -24,7 +28,8 @@ trap cleanup EXIT
 "${PG_BIN}/initdb" -D "${DATA_DIR}/data" -U postgres --auth=trust --encoding=UTF8 >/dev/null
 "${PG_BIN}/pg_ctl" -D "${DATA_DIR}/data" -l "${LOG}" -o "-k ${SOCK} -p ${PORT} -c listen_addresses=''" start >/dev/null
 
-PSQL="${PG_BIN}/psql -h ${SOCK} -p ${PORT} -U postgres -d postgres -v ON_ERROR_STOP=1 -q"
+psql_bin="${PG_BIN}/psql"; [ -x "${psql_bin}" ] || psql_bin="$(command -v psql)"
+PSQL="${psql_bin} -h ${SOCK} -p ${PORT} -U postgres -d postgres -v ON_ERROR_STOP=1 -q"
 echo "== Supabase shim"
 ${PSQL} -f "${ROOT}/scripts/db/00-supabase-shim.sql"
 echo "== schema.sql (run 1)"
